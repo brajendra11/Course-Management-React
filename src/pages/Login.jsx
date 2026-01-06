@@ -1,8 +1,11 @@
-import React, { useState } from "react";
+import axios from "axios";
+import React, { useContext, useState } from "react";
 import toast from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
 import { v4 } from "uuid";
+import { Auth } from "../context/AuthContext";
 const Login = () => {
+  let { login } = useContext(Auth);
   let navigate = useNavigate();
   let [formData, setFormData] = useState({
     email: "",
@@ -10,21 +13,22 @@ const Login = () => {
     role: "",
   });
   let { email, password, role } = formData;
-
   let handleChange = (e) => {
     let name = e.target.name;
     setFormData({ ...formData, [name]: e.target.value });
   };
-
   let handleSubmit = async (e) => {
     e.preventDefault();
     if (email.trim() && password.trim()) {
       let res = await axios.get(
         `http://localhost:3000/users?email=${email}&password=${password}&role=${role}`
       );
-      if (res.status == 200) {
+      console.log(res);
+      if (res.data.length > 0) {
+        login(res.data[0]);
         toast.success("SucessFully Logged In");
         navigate("/");
+        console.log(res);
       }
     }
     setFormData({
